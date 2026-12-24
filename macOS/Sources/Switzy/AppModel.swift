@@ -31,10 +31,22 @@ final class AppModel: ObservableObject {
             )
         }
     }
+    @Published var showsSwitchNotice: Bool {
+        didSet {
+            userDefaults.set(
+                showsSwitchNotice,
+                forKey: Constants.Persistence.showsSwitchNoticeKey
+            )
+        }
+    }
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     /// A step that failed without failing the switch as a whole.
     @Published var warningMessage: String?
+
+    /// Emits once per settled switch the user asked for. Launch detection and
+    /// requests replaced by a newer one never emit.
+    let switchOutcomes = PassthroughSubject<ProfileSwitchOutcome, Never>()
 
     // MARK: - Services
 
@@ -47,6 +59,11 @@ final class AppModel: ObservableObject {
 
     private var loadTask: Task<Void, Never>?
     private var ruleTask: Task<Void, Never>?
+    private var switchTask: Task<Void, Never>?
+
+    /// The switch being applied, and the newest one waiting behind it.
+    private var currentSwitchID: UUID?
+    private var pendingSwitchID: UUID?
 
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
@@ -55,11 +72,15 @@ final class AppModel: ObservableObject {
         )
         statusBarDisplayMode = Constants.StatusBarDisplayMode(rawValue: savedMode ?? "")
             ?? .iconOnly
+        showsSwitchNotice = userDefaults.object(
+            forKey: Constants.Persistence.showsSwitchNoticeKey
+        ) as? Bool ?? true
     }
 
     deinit {
         loadTask?.cancel()
         ruleTask?.cancel()
+        switchTask?.cancel()
     }
 
     // MARK: - Initialization
@@ -143,8 +164,54 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func switchProfile(to profile: GitProfile) async {
+    /// Queue a switch. A switch is several separate git writes, so two running
+    /// at once could leave one profile's name beside another's key. Only one
+    /// runs at a time, and only the newest request waits behind it.
+    func requestSwitch(to profile: GitProfile) {
+        pendingSwitchID = profile.id
+        guard switchTask == nil else { return }
+
+        switchTask = Task { [weak self] in
+            // Launch detection reads and rewrites the same config.
+            await self?.loadTask?.value
+            await self?.drainSwitchRequests()
+        }
+    }
+
+    /// Advance from the newest requested profile rather than the active one, so
+    /// quick presses each move one step even while a switch is still running.
+    func requestSwitchToNextProfile() {
+        let originID = pendingSwitchID ?? currentSwitchID ?? activeProfileID
+
+        guard let index = availableProfiles.firstIndex(where: { $0.id == originID }) else {
+            if let first = availableProfiles.first {
+                requestSwitch(to: first)
+            }
+            return
+        }
+        requestSwitch(to: availableProfiles[(index + 1) % availableProfiles.count])
+    }
+
+    private func drainSwitchRequests() async {
+        while let id = pendingSwitchID {
+            pendingSwitchID = nil
+            // Looked up late: the profile may have been edited or deleted while waiting.
+            guard let profile = availableProfiles.first(where: { $0.id == id }) else { continue }
+
+            currentSwitchID = id
+            let outcome = await switchProfile(to: profile)
+            currentSwitchID = nil
+
+            if pendingSwitchID == nil {
+                switchOutcomes.send(outcome)
+            }
+        }
+        switchTask = nil
+    }
+
+    private func switchProfile(to profile: GitProfile) async -> ProfileSwitchOutcome {
         isLoading = true
+        defer { isLoading = false }
         errorMessage = nil
         warningMessage = nil
 
@@ -180,9 +247,16 @@ final class AppModel: ObservableObject {
             saveProfiles()
         } catch {
             errorMessage = error.localizedDescription
+            return ProfileSwitchOutcome(
+                profile: profile,
+                result: .failed(error.localizedDescription)
+            )
         }
 
-        isLoading = false
+        return ProfileSwitchOutcome(
+            profile: profile,
+            result: warningMessage == nil ? .switched : .switchedWithoutKey
+        )
     }
 
     func detectActiveProfile() async {
@@ -225,53 +299,6 @@ final class AppModel: ObservableObject {
 
     var activeProfile: GitProfile? {
         availableProfiles.first { $0.id == activeProfileID }
-    }
-
-    var statusBarTitle: String? {
-        switch statusBarDisplayMode {
-        case .iconOnly:
-            return nil
-        case .activeProfile:
-            return activeProfileStatusTitle
-        case .profileCount:
-            return Constants.Strings.profileCount(availableProfiles.count)
-        case .sshKeyCount:
-            return Constants.Strings.sshKeyCount(availableSSHKeyCount)
-        }
-    }
-
-    func statusBarOptionLabel(for mode: Constants.StatusBarDisplayMode) -> String {
-        if mode == .iconOnly {
-            return mode.title
-        }
-        return Constants.Strings.settingOption(
-            title: mode.title,
-            value: statusBarValue(for: mode)
-        )
-    }
-
-    func statusBarValue(for mode: Constants.StatusBarDisplayMode) -> String {
-        switch mode {
-        case .iconOnly:
-            return Constants.Strings.noAdditionalText
-        case .activeProfile:
-            return activeProfileStatusTitle
-        case .profileCount:
-            return Constants.Strings.profileCount(availableProfiles.count)
-        case .sshKeyCount:
-            return Constants.Strings.sshKeyCount(availableSSHKeyCount)
-        }
-    }
-
-    private var activeProfileStatusTitle: String {
-        guard let activeProfile else {
-            return Constants.Strings.noActiveProfile
-        }
-
-        return Constants.Strings.profilePlatform(
-            name: activeProfile.name,
-            platform: activeProfile.resolvedGitProvider.statusBarName
-        )
     }
 
     func refreshSSHKeyCount() {

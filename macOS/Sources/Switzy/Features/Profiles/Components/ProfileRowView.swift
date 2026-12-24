@@ -66,9 +66,7 @@ struct ProfileRowView: View {
                 HStack(spacing: Constants.Spacing.lg) {
                     if !profile.isActive {
                         Button {
-                            Task {
-                                await appModel.switchProfile(to: profile)
-                            }
+                            appModel.requestSwitch(to: profile)
                         } label: {
                             Text(Constants.Strings.activate)
                                 .font(.system(size: 11, weight: .bold))

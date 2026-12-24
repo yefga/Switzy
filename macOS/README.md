@@ -9,6 +9,8 @@ Switzy is a lightweight menu bar application for developers who use multiple Git
 ## Features
 
 - Instant switching between work, personal, and project-specific Git profiles.
+- Global keyboard shortcuts for the next profile or a specific one.
+- A notification at the notch, or below the menu bar, when the profile changes.
 - SSH key generation, import, deletion, and agent management.
 - Native SwiftUI/AppKit menu bar experience.
 - Automatic global Git configuration updates.

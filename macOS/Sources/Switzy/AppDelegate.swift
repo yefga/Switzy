@@ -25,6 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let updaterService = UpdaterService()
 
     let appModel = AppModel()
+    private lazy var shortcutService = ShortcutService(appModel: appModel)
+    private let switchNoticeController = SwitchNoticeController()
 
     // MARK: - NSApplicationDelegate
 
@@ -32,6 +34,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appModel.loadOnLaunch()
         setupStatusItem()
         setupPopover()
+        shortcutService.start()
+        setupSwitchNotice()
         
         // Initialize Sparkle Updater
         #if canImport(Sparkle)
@@ -103,6 +107,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         button.imagePosition = .imageLeading
         button.title = spacing + title
+    }
+
+    // MARK: - Switch Notice
+
+    private func setupSwitchNotice() {
+        appModel.switchOutcomes
+            .sink { [weak self] outcome in
+                guard let self, appModel.showsSwitchNotice else { return }
+                switchNoticeController.show(outcome)
+            }
+            .store(in: &cancellables)
     }
 
     // MARK: - Popover

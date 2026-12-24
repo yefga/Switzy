@@ -10,7 +10,8 @@ let project = Project(
         disableSynthesizedResourceAccessors: true
     ),
     packages: [
-        .remote(url: "https://github.com/sparkle-project/Sparkle", requirement: .upToNextMajor(from: "2.6.0"))
+        .remote(url: "https://github.com/sparkle-project/Sparkle", requirement: .upToNextMajor(from: "2.6.0")),
+        .remote(url: "https://github.com/sindresorhus/KeyboardShortcuts", requirement: .upToNextMajor(from: "3.1.0"))
     ],
     settings: .settings(
         configurations: [
@@ -42,7 +43,8 @@ let project = Project(
             ],
             resources: ["Resources/**"],
             dependencies: [
-                .package(product: "Sparkle")
+                .package(product: "Sparkle"),
+                .package(product: "KeyboardShortcuts")
             ],
             settings: .settings(
                 base: [

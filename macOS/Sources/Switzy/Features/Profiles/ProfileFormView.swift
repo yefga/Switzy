@@ -5,6 +5,7 @@
 //  Created by Yefga on 28/03/26.
 //
 
+import KeyboardShortcuts
 import SwiftUI
 
 struct ProfileFormView: View {
@@ -74,6 +75,7 @@ struct ProfileFormView: View {
             sshKeySection
             signingKeySection
             folderRulesSection
+            shortcutSection
             saveButton
         }
         .padding(Constants.Spacing.xxxl)
@@ -218,6 +220,36 @@ struct ProfileFormView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(Color.accentColor)
+        }
+    }
+
+    @ViewBuilder
+    private var shortcutSection: some View {
+        VStack(alignment: .leading, spacing: Constants.Spacing.xxl) {
+            VStack(alignment: .leading, spacing: Constants.Spacing.xs) {
+                Text(Constants.Label.shortcut)
+                    .font(.system(
+                        size: Constants.FontSize.caption,
+                        weight: .semibold
+                    ))
+                    .foregroundStyle(.secondary)
+
+                Text(Constants.Strings.profileShortcutHint)
+                    .font(.system(size: Constants.FontSize.caption))
+                    .foregroundStyle(.tertiary)
+            }
+
+            KeyboardShortcuts.Recorder(shortcut: $viewModel.shortcut)
+                .shortcutValidation { shortcut in
+                    ShortcutService.validate(
+                        shortcut,
+                        for: viewModel.isCreatingNewProfile
+                            ? nil
+                            : appModel.selectedProfile.map { .profile($0.id) },
+                        profiles: appModel.availableProfiles
+                    )
+                }
+                .accessibilityLabel(Constants.Strings.profileShortcutHint)
         }
     }
 

@@ -55,6 +55,7 @@ enum Constants {
         static let calendar = "calendar"
         static let sparkle = "sparkles"
         static let update = "arrow.up.circle.fill"
+        static let failure = "xmark.circle.fill"
     }
 
     // MARK: - Font Sizes
@@ -179,6 +180,16 @@ enum Constants {
         static let passphrase = "Passphrase"
         static let optional = "Optional"
         static let switchFailed = "Could not switch profile"
+        static let sshKeyNotAdded = "Switched, but the SSH key could not be added"
+        static let globalIdentity = "Global identity"
+        static let keyboardShortcuts = "Keyboard Shortcuts"
+        static let keyboardShortcutsDescription = "Shortcuts work in any app. Set one for a single profile when you edit it."
+        static let nextProfileShortcut = "Switch to next profile"
+        static let profileShortcutHint = "Switch to this profile from any app."
+        static let switchNotice = "Switch Notification"
+        static let switchNoticeToggle = "Show at the notch when the profile changes"
+        static let switchNoticeDescription = "Displays without a notch show it below the menu bar."
+        static let shortcutUsedByNextProfile = "This shortcut already switches to the next profile."
         static let dismiss = "Dismiss"
         static let noSigningKey = "No commit signing"
         static let addFolder = "Add Folder..."
@@ -208,6 +219,18 @@ enum Constants {
         static let codeberg = "Codeberg"
         static let other = "Other"
         static let git = "Git"
+
+        static func shortcutUsed(byProfile name: String) -> String {
+            "This shortcut already switches to “\(name)”."
+        }
+
+        static func globalIdentity(email: String) -> String {
+            "\(globalIdentity) · \(email)"
+        }
+
+        static func announcement(title: String, detail: String) -> String {
+            "\(title). \(detail)"
+        }
 
         static func profileIdentity(userName: String, email: String) -> String {
             "\(userName) · \(email)"
@@ -275,6 +298,7 @@ enum Constants {
         static let sshKey = "SSH KEY"
         static let signingKey = "SIGNING KEY"
         static let folderRules = "APPLIES TO FOLDERS"
+        static let shortcut = "KEYBOARD SHORTCUT"
         static let profiles = "Profiles"
         static let profile = "Profile"
         static let ssh = "SSH"
@@ -294,6 +318,7 @@ enum Constants {
         static let profilesKey = "com.yefga.switzy.profiles"
         static let statusBarDisplayModeKey = "com.yefga.switzy.statusBarDisplayMode"
         static let activeProfileIDKey = "com.yefga.switzy.activeProfileID"
+        static let showsSwitchNoticeKey = "com.yefga.switzy.showsSwitchNotice"
     }
 
     enum StatusBarDisplayMode: String, CaseIterable, Identifiable {
