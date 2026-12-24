@@ -5,21 +5,39 @@
 //  Created by Yefga on 02/08/2026.
 //
 
+import KeyboardShortcuts
 import SwiftUI
 
 struct ManagementSettingsView: View {
     @EnvironmentObject private var appModel: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Constants.Spacing.xxxxl) {
-            VStack(alignment: .leading, spacing: Constants.Spacing.sm) {
-                Text(Constants.Strings.statusBarDisplay)
-                    .font(.system(size: Constants.FontSize.title, weight: .semibold))
-
-                Text(Constants.Strings.statusBarDisplayDescription)
-                    .font(.system(size: Constants.FontSize.body))
-                    .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Constants.Spacing.xxxxl) {
+                statusBarSection
+                Divider()
+                shortcutSection
+                Divider()
+                switchNoticeSection
             }
+            .padding(Constants.Spacing.xxxxl)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onAppear {
+            appModel.refreshSSHKeyCount()
+        }
+    }
+
+    // MARK: - Sections
+
+    @ViewBuilder
+    private var statusBarSection: some View {
+        VStack(alignment: .leading, spacing: Constants.Spacing.xxxxl) {
+            sectionHeader(
+                title: Constants.Strings.statusBarDisplay,
+                description: Constants.Strings.statusBarDisplayDescription
+            )
 
             VStack(alignment: .leading, spacing: Constants.Spacing.lg) {
                 sectionTitle(Constants.Strings.preview)
@@ -30,13 +48,63 @@ struct ManagementSettingsView: View {
                 sectionTitle(Constants.Strings.showBesideIcon)
                 displayOptions
             }
-
-            Spacer()
         }
-        .padding(Constants.Spacing.xxxxl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .onAppear {
-            appModel.refreshSSHKeyCount()
+    }
+
+    @ViewBuilder
+    private var shortcutSection: some View {
+        VStack(alignment: .leading, spacing: Constants.Spacing.xxl) {
+            sectionHeader(
+                title: Constants.Strings.keyboardShortcuts,
+                description: Constants.Strings.keyboardShortcutsDescription
+            )
+
+            HStack {
+                Text(Constants.Strings.nextProfileShortcut)
+                    .font(.system(size: Constants.FontSize.body))
+
+                Spacer()
+
+                KeyboardShortcuts.Recorder(for: .nextProfile)
+                    .shortcutValidation { shortcut in
+                        ShortcutService.validate(
+                            shortcut,
+                            for: .nextProfile,
+                            profiles: appModel.availableProfiles
+                        )
+                    }
+                    .accessibilityLabel(Constants.Strings.nextProfileShortcut)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var switchNoticeSection: some View {
+        VStack(alignment: .leading, spacing: Constants.Spacing.xxl) {
+            sectionHeader(
+                title: Constants.Strings.switchNotice,
+                description: Constants.Strings.switchNoticeDescription
+            )
+
+            Toggle(isOn: $appModel.showsSwitchNotice) {
+                Text(Constants.Strings.switchNoticeToggle)
+                    .font(.system(size: Constants.FontSize.body))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .toggleStyle(.switch)
+        }
+    }
+
+    @ViewBuilder
+    private func sectionHeader(title: String, description: String) -> some View {
+        VStack(alignment: .leading, spacing: Constants.Spacing.sm) {
+            Text(title)
+                .font(.system(size: Constants.FontSize.title, weight: .semibold))
+
+            Text(description)
+                .font(.system(size: Constants.FontSize.body))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

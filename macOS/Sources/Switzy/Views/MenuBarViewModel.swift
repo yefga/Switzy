@@ -13,9 +13,7 @@ final class MenuBarViewModel: ObservableObject {
     @Published var hoveredActionID: String?
     
     func switchProfile(appModel: AppModel, to profile: GitProfile) {
-        Task {
-            await appModel.switchProfile(to: profile)
-        }
+        appModel.requestSwitch(to: profile)
     }
     
     func setHoveredProfile(id: UUID?, isHovering: Bool) {

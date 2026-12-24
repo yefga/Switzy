@@ -5,6 +5,7 @@
 //  Created by Yefga on 28/03/26.
 //
 
+import KeyboardShortcuts
 import SwiftUI
 
 @MainActor
@@ -16,6 +17,7 @@ final class ProfileFormViewModel: ObservableObject {
     @Published var selectedSSHKey: String = ""
     @Published var selectedSigningKey: String = ""
     @Published var directoryRules: [String] = []
+    @Published var shortcut: KeyboardShortcuts.Shortcut?
     @Published var availableKeys: [String] = []
 
     @Published var isCreatingNewProfile: Bool = false
@@ -36,6 +38,7 @@ final class ProfileFormViewModel: ObservableObject {
         selectedSSHKey = profile.sshKeyPath ?? ""
         selectedSigningKey = profile.signingKey ?? ""
         directoryRules = profile.resolvedDirectoryRules
+        shortcut = KeyboardShortcuts.getShortcut(for: .profile(profile.id))
     }
 
     func resetForm() {
@@ -46,6 +49,7 @@ final class ProfileFormViewModel: ObservableObject {
         selectedSSHKey = ""
         selectedSigningKey = ""
         directoryRules = []
+        shortcut = nil
     }
 
     func addDirectoryRule(_ directory: String) {
@@ -69,6 +73,7 @@ final class ProfileFormViewModel: ObservableObject {
                 directoryRules: directoryRules.isEmpty ? nil : directoryRules
             )
             appModel.addOrUpdateProfile(newProfile)
+            KeyboardShortcuts.setShortcut(shortcut, for: .profile(newProfile.id))
             appModel.selectedProfileID = newProfile.id
             withAnimation {
                 isCreatingNewProfile = false
@@ -85,6 +90,7 @@ final class ProfileFormViewModel: ObservableObject {
             updated.sshKeyPath = selectedSSHKey.isEmpty ? nil : selectedSSHKey
             updated.directoryRules = directoryRules.isEmpty ? nil : directoryRules
             appModel.addOrUpdateProfile(updated)
+            KeyboardShortcuts.setShortcut(shortcut, for: .profile(updated.id))
             withAnimation {
                 showForm = false
             }
