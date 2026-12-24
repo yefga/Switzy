@@ -12,6 +12,7 @@ enum GitProvider: String, CaseIterable, Codable, Identifiable {
     case gitlab
     case bitbucket
     case azureDevOps
+    case codeberg
     case other
 
     var id: String { rawValue }

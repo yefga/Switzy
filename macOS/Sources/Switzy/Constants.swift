@@ -205,6 +205,7 @@ enum Constants {
         static let bitbucket = "Bitbucket"
         static let azureDevOps = "Azure DevOps"
         static let azure = "Azure"
+        static let codeberg = "Codeberg"
         static let other = "Other"
         static let git = "Git"
 
@@ -348,6 +349,7 @@ extension GitProvider {
         case .gitlab: return Constants.Strings.gitlab
         case .bitbucket: return Constants.Strings.bitbucket
         case .azureDevOps: return Constants.Strings.azureDevOps
+        case .codeberg: return Constants.Strings.codeberg
         case .other: return Constants.Strings.other
         }
     }
@@ -358,6 +360,7 @@ extension GitProvider {
         case .gitlab: return Constants.Strings.gitlab
         case .bitbucket: return Constants.Strings.bitbucket
         case .azureDevOps: return Constants.Strings.azure
+        case .codeberg: return Constants.Strings.codeberg
         case .other: return Constants.Strings.git
         }
     }
