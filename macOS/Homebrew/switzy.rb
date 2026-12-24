@@ -1,6 +1,6 @@
 cask "switzy" do
-  version "1.4.0"
-  sha256 "c348d0ec9257c95b6bbfcc5a808cb2f44ba806961c8475ab58f328ab0855b620"
+  version "1.5.0"
+  sha256 "065fa60104be0734c2b3e9de0ff95d5b60ae44033bd0bc1c6b8739527ab97297"
 
   url "https://github.com/yefga/Switzy/releases/download/v#{version}/Switzy-v#{version}.dmg"
   name "Switzy"

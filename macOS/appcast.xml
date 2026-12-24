@@ -6,6 +6,20 @@
         <description>Most recent changes with links to updates.</description>
         <language>en</language>
         <item>
+            <title>Version 1.5.0</title>
+            <sparkle:releaseNotesLink>
+                https://github.com/yefga/Switzy/releases/tag/v1.5.0
+            </sparkle:releaseNotesLink>
+            <pubDate>Thu, 24 Dec 2026 21:21:32 +0700</pubDate>
+            <enclosure
+                url="https://github.com/yefga/Switzy/releases/download/v1.5.0/Switzy-v1.5.0.dmg"
+                sparkle:version="7"
+                sparkle:shortVersionString="1.5.0"
+                sparkle:edSignature="5ZYzILSWuDLt5uPYk+3HeJ7JWDOrNmyst5+PYD3LdVZFLv79nLmJ3ZL0jjuyw5hH0M6M82G0dr3ELnkrM2/LDQ=="
+                length="2837685"
+                type="application/octet-stream" />
+        </item>
+        <item>
             <title>Version 1.4.0</title>
             <sparkle:releaseNotesLink>
                 https://github.com/yefga/Switzy/releases/tag/v1.4.0
