@@ -79,7 +79,7 @@ actor GitConfigService {
 
             // Setting user.signingkey alone signs nothing. A key given as a path
             // is an SSH key, which git only accepts once gpg.format says so.
-            if isSSHSigningKey(signingKey) {
+            if profile.usesSSHSigningKey {
                 _ = try await shell.run("git", arguments: ["config", "--global", "gpg.format", "ssh"])
             } else {
                 _ = try? await shell.run("git", arguments: ["config", "--global", "--unset", "gpg.format"])
@@ -142,11 +142,6 @@ actor GitConfigService {
         }
 
         return .matched((resolved ?? first).id)
-    }
-
-    /// An SSH signing key is given as a path; a GPG key is a key id.
-    private func isSSHSigningKey(_ key: String) -> Bool {
-        key.hasPrefix("/") || key.hasPrefix("~") || key.contains(".ssh/")
     }
 
     private func expandTilde(in path: String) -> String {

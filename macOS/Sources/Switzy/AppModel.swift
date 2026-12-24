@@ -162,6 +162,11 @@ final class AppModel: ObservableObject {
         if let activeProfile {
             try? await gitConfig.refreshSSHCommand(for: activeProfile)
         }
+        do {
+            try await gitInclude.moveRulesBelowProfileSettings()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     /// Queue a switch. A switch is several separate git writes, so two running
@@ -245,6 +250,10 @@ final class AppModel: ObservableObject {
             activeProfileID = profile.id
             syncActiveFlags()
             saveProfiles()
+
+            // Let a pending folder edit land first, so a removed rule stays removed.
+            await ruleTask?.value
+            try await gitInclude.moveRulesBelowProfileSettings()
         } catch {
             errorMessage = error.localizedDescription
             return ProfileSwitchOutcome(
