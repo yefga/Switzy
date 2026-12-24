@@ -10,6 +10,9 @@ import Foundation
 /// Builds the `core.sshCommand` value that pins git to one SSH key.
 enum SSHCommand {
 
+    /// Plain ssh, with the keys the user's own ssh setup offers.
+    static let standard = "ssh"
+
     /// `IdentitiesOnly=yes` stops ssh offering agent keys that are not the
     /// profile's own. Without it, a key the agent holds for another profile
     /// can be accepted first and the push authenticates as that account.

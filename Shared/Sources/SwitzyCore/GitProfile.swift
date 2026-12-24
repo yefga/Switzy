@@ -60,6 +60,12 @@ struct GitProfile: Identifiable, Codable, Equatable, Hashable {
     var resolvedDirectoryRules: [String] {
         directoryRules ?? []
     }
+
+    /// An SSH signing key is given as a path; a GPG key is a key id.
+    var usesSSHSigningKey: Bool {
+        guard let signingKey else { return false }
+        return signingKey.hasPrefix("/") || signingKey.hasPrefix("~") || signingKey.contains(".ssh/")
+    }
 }
 
 extension GitProfile {
